@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunny | Portfolio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0b0b0c; color: #b8b8b8; line-height: 1.7; }
+    .hero { text-align: center; padding: 110px 20px 60px; border-bottom: 1px solid #1c1c1e; }
+    .hero h1 { font-size: 2.8rem; color: #e4e4e4; font-weight: 600; letter-spacing: 1px; }
+    .typing { margin-top: 12px; font-size: 1.1rem; color: #7a7a7a; min-height: 1.8rem; }
+    .typing::after { content: '|'; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .btns { margin-top: 28px; }
+    .btns a { display: inline-block; margin: 6px; padding: 10px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; background: #2a2a2d; color: #d0d0d0; border: 1px solid #3a3a3d; transition: background .2s; }
+    .btns a:hover { background: #38383c; }
+    section { max-width: 1000px; margin: 0 auto; padding: 50px 20px; }
+    h2 { font-size: 1.5rem; margin-bottom: 22px; color: #d0d0d0; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: #141416; border: 1px solid #242427; border-radius: 10px; padding: 22px; transition: border-color .2s, transform .2s; }
+    .card:hover { border-color: #4a4a4f; transform: translateY(-3px); }
+    .tag { display: inline-block; font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: #1f1f22; color: #8a8a8a; margin-bottom: 10px; }
+    .card h3 { margin-bottom: 8px; color: #e0e0e0; font-weight: 600; }
+    .card p { color: #8a8a8a; font-size: 0.95rem; margin-bottom: 14px; }
+    .card a { color: #c0c0c0; text-decoration: none; font-weight: 600; margin-right: 14px; border-bottom: 1px solid #4a4a4f; }
+    .card a:hover { color: #ffffff; }
+    .skills span { display: inline-block; margin: 5px; padding: 7px 16px; border-radius: 20px; border: 1px solid #2a2a2d; background: #121214; color: #a0a0a0; }
+    footer { text-align: center; padding: 35px; color: #5a5a5a; border-top: 1px solid #1c1c1e; }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <h1>Sunny</h1>
+    <div class="typing" id="typing"></div>
+    <div class="btns">
+      <a href="#projects">Projects</a>
+      <a href="https://github.com/YOUR-USERNAME">GitHub</a>
+    </div>
+  </div>
+
+  <section id="projects">
+    <h2>AI Projects</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Machine Learning</span>
+        <h3>Phishing Email Detector</h3>
+        <p>Classifies emails as phishing or safe using TF-IDF and logistic regression.</p>
+        <a href="https://github.com/YOUR-USERNAME/phishing-detector">Code</a>
+      </div>
+      <div class="card">
+        <span class="tag">AI + Security</span>
+        <h3>AI Log Analyzer</h3>
+        <p>Reads server logs and flags unusual activity using anomaly detection.</p>
+        <a href="https://github.com/YOUR-USERNAME/log-analyzer">Code</a>
+      </div>
+      <div class="card">
+        <span class="tag">LLM</span>
+        <h3>Document Q&amp;A Chatbot</h3>
+        <p>Answers questions from a set of documents and shows the source of each answer.</p>
+        <a href="https://github.com/YOUR-USERNAME/doc-chatbot">Code</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="repos">
+    <h2>Latest GitHub Repositories</h2>
+    <div class="grid" id="repo-list">
+      <p>Loading repositories...</p>
+    </div>
+  </section>
+
+  <section class="skills">
+    <h2>Skills</h2>
+    <span>Python</span><span>Machine Learning</span><span>Cybersecurity</span>
+    <span>Prompt Engineering</span><span>Git and GitHub</span><span>Data Analysis</span>
+  </section>
+
+  <footer>&copy; 2026 Sunny</footer>
+
+  <script>
+    // CHANGE THIS to your GitHub username
+    const USERNAME = 'YOUR-USERNAME';
+
+    const lines = [
+      'Student exploring AI and cybersecurity',
+      'Building projects that learn from data',
+      'Open to internships and entry-level roles'
+    ];
+    let line = 0, char = 0, deleting = false;
+    const el = document.getElementById('typing');
+    function type() {
+      const text = lines[line];
+      el.textContent = deleting ? text.slice(0, char--) : text.slice(0, char++);
+      let delay = deleting ? 35 : 70;
+      if (!deleting && char > text.length) { deleting = true; delay = 1400; }
+      else if (deleting && char < 0) { deleting = false; line = (line + 1) % lines.length; delay = 400; }
+      setTimeout(type, delay);
+    }
+    type();
+
+    fetch('https://api.github.com/users/' + USERNAME + '/repos?sort=updated&per_page=6')
+      .then(r => r.json())
+      .then(repos => {
+        const box = document.getElementById('repo-list');
+        if (!Array.isArray(repos) || repos.length === 0) {
+          box.innerHTML = '<p>No public repositories found yet.</p>';
+          return;
+        }
+        box.innerHTML = repos.map(r => `
+          <div class="card">
+            <span class="tag">${r.language || 'Code'}</span>
+            <h3>${r.name}</h3>
+            <p>${r.description || 'No description yet.'}</p>
+            <a href="${r.html_url}">View on GitHub</a>
+          </div>`).join('');
+      })
+      .catch(() => {
+        document.getElementById('repo-list').innerHTML = '<p>Could not load repositories.</p>';
+      });
+  </script>
+
+</body>
+</html>
